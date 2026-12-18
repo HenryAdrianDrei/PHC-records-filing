@@ -124,9 +124,12 @@ app.post('/api/companies', auth('admin'), async (req, res) => {
     const [[row]] = await pool.query('SELECT COALESCE(MAX(CAST(company_code AS UNSIGNED)),0) AS max_code FROM companies');
     companyCode = String(Number(row.max_code) + 1).padStart(3, '0');
   }
+  const createdAt = b.createdAt ? new Date(b.createdAt) : null;
   const [result] = await pool.execute(
-    'INSERT INTO companies (name,company_code,contact_person,phone,email,address) VALUES (?,?,?,?,?,?)',
-    [b.name, companyCode, b.contactPerson || null, b.phone || null, b.email || null, b.address || null],
+    'INSERT INTO companies (name,company_code,contact_person,phone,email,address,created_at,updated_at) VALUES (?,?,?,?,?,?,COALESCE(?,CURRENT_TIMESTAMP),COALESCE(?,CURRENT_TIMESTAMP))',
+    [b.name, companyCode, b.contactPerson || null, b.phone || null, b.email || null, b.address || null,
+      createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null,
+      b.updatedAt && !Number.isNaN(new Date(b.updatedAt).getTime()) ? new Date(b.updatedAt) : null],
   );
   res.status(201).json({ id: result.insertId, ...b, companyCode });
 });
@@ -134,7 +137,7 @@ app.post('/api/companies', auth('admin'), async (req, res) => {
 app.put('/api/companies/:id', auth('admin'), async (req, res) => {
   const b = req.body;
   await pool.execute(
-    'UPDATE companies SET name=?,company_code=?,contact_person=?,phone=?,email=?,address=? WHERE id=?',
+    'UPDATE companies SET name=?,company_code=?,contact_person=?,phone=?,email=?,address=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',
     [b.name, b.companyCode || null, b.contactPerson || null, b.phone || null, b.email || null, b.address || null, req.params.id],
   );
   res.json({ id: Number(req.params.id), ...b });
