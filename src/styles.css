@@ -13,9 +13,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background:
-    linear-gradient(90deg, rgba(242,245,244,.98) 0 67%, rgba(242,245,244,.82) 67% 100%),
-    url('/phcsun.jpg') right center / cover fixed no-repeat;
+  background: var(--paper);
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -48,9 +46,15 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.3rem; margin-top: 2rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .who { margin-top: auto; font-size: .9rem; }
 .who .muted { color: #9fb3b0; }
-.main { position: relative; padding: 2rem 3rem 2rem 5rem; max-width: 1050px; width: 100%; }
-.dashboard-page { width: min(930px, 100%); margin: 0 0 0 auto; }
-.dashboard-heading { text-align: right; }
+.main {
+  position: relative; padding: 4.5rem 3rem 2rem 5rem; max-width: none; width: 100%;
+  background:
+    linear-gradient(90deg, rgba(242,245,244,.98) 0 64%, rgba(210,225,198,.70) 64% 100%),
+    url('/phcsun.jpg') right center / cover no-repeat;
+  background-attachment: fixed;
+}
+.dashboard-page { width: min(930px, 70%); margin: 0 0 0 auto; }
+.dashboard-heading { text-align: right; padding-right: .5rem; }
 .dashboard-page .actions { justify-content: flex-end; }
 .dashboard-page h2 { text-align: right; }
 .dashboard-page .tablewrap { margin: 0 0 0 auto; }
