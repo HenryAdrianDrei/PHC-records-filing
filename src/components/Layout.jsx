@@ -44,7 +44,7 @@ export default function Layout() {
         });
         imported += 1;
       }
-      setTransferStatus(imported ? `Imported ${imported} companies.` : 'No company rows found.');
+      setTransferStatus(imported ? `✅ Updated successfully — imported ${imported} companies.` : 'No company rows found.');
     } catch (error) {
       setTransferStatus(error.message || 'Import failed.');
     }
@@ -79,7 +79,7 @@ export default function Layout() {
       XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(companyRows), 'Companies');
       XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(fileRows), 'Files');
       XLSX.writeFile(workbook, `PHC-records-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      setTransferStatus('Excel export downloaded.');
+      setTransferStatus('✅ Updated successfully — Excel export downloaded.');
     } catch (error) {
       setTransferStatus(error.message || 'Export failed.');
     }

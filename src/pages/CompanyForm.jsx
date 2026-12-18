@@ -10,6 +10,7 @@ export default function CompanyForm() {
   const [form, setForm] = useState(empty);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     if (id) api.getCompany(id).then(({ files, ...c }) => setForm(c)).catch((e) => setError(e.message));
@@ -22,7 +23,8 @@ export default function CompanyForm() {
     setError(''); setBusy(true);
     try {
       const saved = id ? await api.updateCompany(id, form) : await api.createCompany(form);
-      nav(`/companies/${saved.id}`);
+      setSuccess(id ? '✅ Updated successfully — company changes saved.' : '✅ Updated successfully — company created.');
+      window.setTimeout(() => nav(`/companies/${saved.id}`), 900);
     } catch (err) { setError(err.message); setBusy(false); }
   }
 
@@ -36,6 +38,7 @@ export default function CompanyForm() {
       <label>Email<input type="email" value={form.email} onChange={set('email')} /></label>
       <label>Address<textarea rows="3" value={form.address} onChange={set('address')} /></label>
       {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success-tick" role="status">{success}</p>}
       <div className="actions">
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save company'}</button>
         <button type="button" className="btn ghost" onClick={() => nav(-1)}>Cancel</button>
