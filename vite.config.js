@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/PHC_records/',
+  base: process.env.VERCEL ? '/' : '/PHC_records/',
 });
