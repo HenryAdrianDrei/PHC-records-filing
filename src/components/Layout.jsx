@@ -22,6 +22,12 @@ export default function Layout() {
       const XLSX = await import('xlsx');
       const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+      const timestamp = (raw) => {
+        if (typeof raw !== 'number') return raw || undefined;
+        const date = XLSX.SSF.parse_date_code(raw);
+        if (!date) return undefined;
+        return new Date(Date.UTC(date.y, date.m - 1, date.d, date.H || 0, date.M || 0, Math.round(date.S || 0))).toISOString();
+      };
       let imported = 0;
       for (const row of rows) {
         const name = String(value(row, ['name', 'company', 'company name'])).trim();
@@ -33,8 +39,8 @@ export default function Layout() {
           phone: String(value(row, ['phone', 'telephone', 'mobile'])).trim(),
           email: String(value(row, ['email', 'email address'])).trim(),
           address: String(value(row, ['address'])).trim(),
-          createdAt: value(row, ['date created', 'created at', 'created']) || undefined,
-          updatedAt: value(row, ['date last modified', 'date modified', 'last modified', 'modified at', 'updated at']) || undefined,
+          createdAt: timestamp(value(row, ['date created', 'created at', 'created'])),
+          updatedAt: timestamp(value(row, ['date last modified', 'date modified', 'last modified', 'modified at', 'updated at'])),
         });
         imported += 1;
       }
