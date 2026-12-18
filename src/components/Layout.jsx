@@ -6,36 +6,69 @@ import { useAuth } from '../auth/AuthContext.jsx';
 export default function Layout() {
   const { user, logout } = useAuth();
   const [transferStatus, setTransferStatus] = useState('');
+  const [format, setFormat] = useState('pdf');
 
-  async function exportExcel() {
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function exportRecords() {
     setTransferStatus('Preparing export...');
     try {
-      const XLSX = await import('xlsx');
       const [companies, files] = await Promise.all([api.listCompanies(), api.searchFiles()]);
-      const companyRows = companies.map((company) => ({
-        'Company Name': company.name,
-        'Company Code': company.companyCode || '',
-        Phone: company.phone || '',
-        Email: company.email || '',
-        Address: company.address || '',
-        'Date Created': company.createdAt || '',
-        'Date Last Modified': company.updatedAt || '',
-      }));
-      const fileRows = files.map((file) => ({
-        'File Name': file.name,
-        Company: file.companyName || '',
-        Category: file.category || '',
-        Notes: file.notes || '',
-        'Uploaded At': file.uploadedAt || '',
-        'Date Created': file.createdAt || file.uploadedAt || '',
-        'Date Last Modified': file.updatedAt || file.uploadedAt || '',
-        'Uploaded By': file.uploadedBy || '',
-      }));
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(companyRows), 'Companies');
-      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(fileRows), 'Files');
-      XLSX.writeFile(workbook, `PHC-records-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      setTransferStatus('✅ Updated successfully — Excel export downloaded.');
+      const stamp = new Date().toISOString().slice(0, 10);
+      if (format === 'pdf') {
+        const { jsPDF } = await import('jspdf');
+        const pdf = new jsPDF();
+        let y = 16;
+        pdf.setFontSize(16);
+        pdf.text('PHC Records', 14, y);
+        y += 10;
+        pdf.setFontSize(12);
+        pdf.text('Companies', 14, y);
+        y += 8;
+        pdf.setFontSize(9);
+        for (const company of companies) {
+          const lines = pdf.splitTextToSize(`${company.companyCode || '—'} | ${company.name} | ${company.phone || ''} | ${company.email || ''}`, 180);
+          if (y + lines.length * 5 > 282) { pdf.addPage(); y = 16; }
+          pdf.text(lines, 14, y);
+          y += lines.length * 5 + 2;
+        }
+        y += 4;
+        if (y > 270) { pdf.addPage(); y = 16; }
+        pdf.setFontSize(12);
+        pdf.text('Files', 14, y);
+        y += 8;
+        pdf.setFontSize(9);
+        for (const file of files) {
+          const lines = pdf.splitTextToSize(`${file.name} | ${file.companyName || ''} | ${file.category || ''}`, 180);
+          if (y + lines.length * 5 > 282) { pdf.addPage(); y = 16; }
+          pdf.text(lines, 14, y);
+          y += lines.length * 5 + 2;
+        }
+        pdf.save(`PHC-records-${stamp}.pdf`);
+      } else {
+        const { Document, Packer, Paragraph, HeadingLevel } = await import('docx');
+        const children = [
+          new Paragraph({ text: 'PHC Records', heading: HeadingLevel.TITLE }),
+          new Paragraph({ text: 'Companies', heading: HeadingLevel.HEADING_1 }),
+          ...companies.flatMap((company) => [
+            new Paragraph({ text: `${company.companyCode || '—'} — ${company.name}`, heading: HeadingLevel.HEADING_2 }),
+            new Paragraph(`Phone: ${company.phone || '—'} | Email: ${company.email || '—'}`),
+            new Paragraph(`Address: ${company.address || '—'}`),
+          ]),
+          new Paragraph({ text: 'Files', heading: HeadingLevel.HEADING_1 }),
+          ...files.map((file) => new Paragraph(`${file.name} | ${file.companyName || ''} | ${file.category || ''}`)),
+        ];
+        const blob = await Packer.toBlob(new Document({ sections: [{ children }] }));
+        downloadBlob(blob, `PHC-records-${stamp}.docx`);
+      }
+      setTransferStatus(`✅ Updated successfully — ${format.toUpperCase()} export downloaded.`);
     } catch (error) {
       setTransferStatus(error.message || 'Export failed.');
     }
@@ -53,16 +86,24 @@ export default function Layout() {
           <NavLink to="/companies">Companies</NavLink>
           <NavLink to="/upload">Upload files</NavLink>
           <NavLink to="/search">Search files</NavLink>
-          <button className="side-action" type="button" onClick={exportExcel}>Export Excel</button>
         </nav>
-        {transferStatus && <div className="transfer-status" role="status">{transferStatus}</div>}
         <div className="who">
           <div>{user.name}</div>
           <div className="muted">{user.role === 'admin' ? 'Admin' : 'Filing team'}</div>
           <button className="link" onClick={logout}>Sign out</button>
         </div>
       </aside>
-      <main className="main"><Outlet /></main>
+      <main className="main">
+        <div className="export-toolbar">
+          <select className="export-format" aria-label="Export format" value={format} onChange={(e) => setFormat(e.target.value)}>
+            <option value="pdf">PDF</option>
+            <option value="docx">Word (.docx)</option>
+          </select>
+          <button className="btn ghost" type="button" onClick={exportRecords}>Export</button>
+          {transferStatus && <div className="export-status" role="status">{transferStatus}</div>}
+        </div>
+        <Outlet />
+      </main>
     </div>
   );
 }
