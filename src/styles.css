@@ -113,15 +113,34 @@ tr:last-child td { border-bottom: 0; }
 .details { display: grid; grid-template-columns: 110px 1fr; gap: .4rem 1rem; background: var(--card); border: 1px solid var(--line); padding: 1rem; border-radius: var(--radius); }
 .details dt { color: var(--ink-soft); } .details dd { margin: 0; }
 
-.loginwrap { min-height: 100vh; width: 100vw; display: grid; place-items: stretch; padding: 0; }
-.login { width: 100vw; min-height: 100vh; max-width: none; background: var(--card); border: 0; border-top: 8px solid var(--manila); border-radius: 0; padding: clamp(2rem, 6vh, 5rem) clamp(2rem, 8vw, 8rem); display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; }
-.login h1 { text-align: center; }
+.loginwrap { position: relative; min-height: 100vh; width: 100vw; display: block; padding: 0; background: transparent; }
+.login { width: 100%; min-height: 0; max-width: none; background: transparent; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+.landing-top { position: absolute; top: 1.25rem; right: 2rem; }
+.landing-signin { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; font: inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(23,48,58,.08); }
+.landing-content { min-height: 100vh; width: min(760px, 92vw); margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 0 2rem; }
+.landing-logo { width: 190px; height: auto; object-fit: contain; }
+.landing-title { margin: .25rem 0 1.5rem; text-align: center; font-size: 2.8rem; }
+.landing-login { width: min(720px, 92vw); }
+.landing-fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: .55rem; align-items: center; padding: .55rem; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 3px 14px rgba(23,48,58,.12); }
+.landing-fields input { border: 0; background: transparent; }
+.landing-submit { border-radius: 999px; white-space: nowrap; }
+.landing-actions { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.25rem; width: min(520px, 92vw); }
+.landing-action { display: flex; align-items: center; gap: .75rem; min-height: 64px; padding: .7rem 1rem; background: rgba(255,255,255,.82); color: var(--ink); text-decoration: none; border: 1px solid rgba(211,220,219,.8); border-radius: 12px; }
+.landing-action > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #edf1f0; }
+.landing-action div { display: flex; flex-direction: column; }
+.landing-action small { color: var(--ink-soft); }
 .login .logo { width: 190px; max-width: 70%; height: auto; align-self: center; margin-bottom: .25rem; }
 .hint { font-size: .8rem; color: var(--ink-soft); margin: 0; }
 
 @media (max-height: 700px) {
-  .login { min-height: 100vh; padding: 1.5rem 2.5rem; }
-  .login .logo { width: 140px; }
+  .login { min-height: 0; padding: 0; }
+  .login .logo, .landing-logo { width: 140px; }
+  .landing-content { padding-top: 2rem; }
+}
+
+@media (max-width: 650px) {
+  .landing-fields { grid-template-columns: 1fr; border-radius: 18px; }
+  .landing-actions { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
