@@ -15,6 +15,18 @@ body {
   margin: 0; background: var(--paper); color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(rgba(242,245,244,.94), rgba(242,245,244,.94)),
+    url('/phcsun.jpg') center / cover no-repeat;
+  opacity: .055;
+  pointer-events: none;
+}
+#root { position: relative; z-index: 1; }
 h1, h2, .brand { font-family: Georgia, "Iowan Old Style", serif; font-weight: 700; margin: 0 0 .5rem; }
 h1 { font-size: 1.9rem; } h2 { font-size: 1.3rem; margin-top: 2rem; }
 .muted { color: var(--ink-soft); font-size: .9rem; }
