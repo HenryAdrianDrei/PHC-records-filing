@@ -24,6 +24,7 @@ export default function Login() {
   return (
     <div className="loginwrap">
       <form className="login" onSubmit={submit}>
+        <img className="logo" src={`${import.meta.env.BASE_URL}phc-logo.jpg`} alt="Providence Human Capital" />
         <h1>PHC Records</h1>
         <p className="muted">Sign in to manage client company files.</p>
         <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>

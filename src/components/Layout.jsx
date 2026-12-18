@@ -6,7 +6,10 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand">PHC Records</div>
+        <div className="brand">
+          <img className="side-logo" src={`${import.meta.env.BASE_URL}phc-logo.jpg`} alt="" />
+          <span>PHC Records</span>
+        </div>
         <nav>
           <NavLink to="/" end>Dashboard</NavLink>
           <NavLink to="/companies">Companies</NavLink>
