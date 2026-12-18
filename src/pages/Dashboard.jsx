@@ -14,8 +14,8 @@ export default function Dashboard() {
   useEffect(() => { api.searchFiles().then((f) => setFiles(f.slice(0, 5))).catch((e) => setError(e.message)); }, []);
 
   return (
-    <>
-      <h1>Welcome, {user.name.split(' ')[0]}</h1>
+    <div className="dashboard-page">
+      <h1 className="dashboard-heading">Welcome, {user.name.split(' ')[0]}</h1>
       <form className="searchbar" onSubmit={(e) => { e.preventDefault(); nav(`/search?search=${encodeURIComponent(q)}`); }}>
         <input placeholder="Search by file name, company or note" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="btn">Search</button>
@@ -27,6 +27,6 @@ export default function Dashboard() {
       <h2>Recent uploads</h2>
       {error && <p className="error">{error}</p>}
       {files ? <FileTable files={files} /> : <p className="muted">Loading…</p>}
-    </>
+    </div>
   );
 }

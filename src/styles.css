@@ -49,6 +49,11 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.3rem; margin-top: 2rem; }
 .who { margin-top: auto; font-size: .9rem; }
 .who .muted { color: #9fb3b0; }
 .main { position: relative; padding: 2rem; max-width: 1000px; width: 100%; }
+.dashboard-page { width: min(930px, 100%); margin: 0 auto; }
+.dashboard-heading { text-align: center; }
+.dashboard-page .actions { justify-content: center; }
+.dashboard-page h2 { text-align: center; }
+.dashboard-page .tablewrap { margin: 0 auto; }
 .export-toolbar {
   position: fixed; top: 1.1rem; right: 2rem; z-index: 20;
   display: flex; align-items: center; gap: .5rem;
