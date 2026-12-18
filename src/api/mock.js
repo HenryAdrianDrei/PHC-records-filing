@@ -6,8 +6,8 @@ const KEY = 'phc_mock_db';
 const seed = {
   nextId: 100,
   companies: [
-    { id: 1, name: 'Zambezi Mining Ltd', regNumber: '2011/04521', contactPerson: 'Tendai Moyo', phone: '+263 77 123 4567', email: 'hr@zambezimining.co.zw', address: '12 Samora Machel Ave, Harare' },
-    { id: 2, name: 'Kuwadzana Foods', regNumber: '2016/11873', contactPerson: 'Rudo Chikwanha', phone: '+263 78 555 0192', email: 'rudo@kuwadzanafoods.co.zw', address: '4 Kuwadzana Industrial Park' },
+    { id: 1, name: 'Zambezi Mining Ltd', companyCode: '001', contactPerson: 'Tendai Moyo', phone: '+263 77 123 4567', email: 'hr@zambezimining.co.zw', address: '12 Samora Machel Ave, Harare', createdAt: '2026-12-01T09:30:00Z', updatedAt: '2026-12-10T14:05:00Z' },
+    { id: 2, name: 'Kuwadzana Foods', companyCode: '002', contactPerson: 'Rudo Chikwanha', phone: '+263 78 555 0192', email: 'rudo@kuwadzanafoods.co.zw', address: '4 Kuwadzana Industrial Park', createdAt: '2026-12-02T10:00:00Z', updatedAt: '2026-12-11T12:00:00Z' },
   ],
   files: [
     { id: 11, companyId: 1, name: 'employment-contract-template.pdf', category: 'Contracts', notes: 'Standard 2026 template', uploadedAt: '2026-12-01T09:30:00Z', uploadedBy: 'Filing Clerk' },
@@ -33,7 +33,7 @@ export const mock = {
   },
   async listCompanies(search = '') {
     const db = load();
-    return wait(db.companies.filter((c) => !search || has(c.name, search) || has(c.regNumber, search) || has(c.contactPerson, search)));
+    return wait(db.companies.filter((c) => !search || has(c.name, search) || has(c.companyCode, search) || has(c.contactPerson, search)));
   },
   async getCompany(id) {
     const db = load();
@@ -43,14 +43,16 @@ export const mock = {
   },
   async createCompany(data) {
     const db = load();
-    const c = { ...data, id: db.nextId++ };
+    const maxCode = db.companies.reduce((max, c) => Math.max(max, Number.parseInt(c.companyCode, 10) || 0), 0);
+    const now = new Date().toISOString();
+    const c = { ...data, companyCode: String(data.companyCode || '').trim() || String(maxCode + 1).padStart(3, '0'), id: db.nextId++, createdAt: data.createdAt || now, updatedAt: data.updatedAt || data.createdAt || now };
     db.companies.push(c); save(db);
     return wait(c);
   },
   async updateCompany(id, data) {
     const db = load();
     const i = db.companies.findIndex((c) => c.id === Number(id));
-    db.companies[i] = { ...db.companies[i], ...data }; save(db);
+    db.companies[i] = { ...db.companies[i], ...data, updatedAt: new Date().toISOString() }; save(db);
     return wait(db.companies[i]);
   },
   async uploadFile(companyId, { file, category, notes }) {

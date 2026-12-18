@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 
-const empty = { name: '', regNumber: '', contactPerson: '', phone: '', email: '', address: '' };
+const empty = { name: '', companyCode: '', contactPerson: '', phone: '', email: '', address: '' };
 
 export default function CompanyForm() {
   const { id } = useParams();
@@ -30,7 +30,7 @@ export default function CompanyForm() {
     <form className="form" onSubmit={submit}>
       <h1>{id ? 'Edit company' : 'Add company'}</h1>
       <label>Company name<input value={form.name} onChange={set('name')} required /></label>
-      <label>Registration number<input value={form.regNumber} onChange={set('regNumber')} required /></label>
+      <label>Company code (leave blank to auto-generate)<input value={form.companyCode || ''} onChange={set('companyCode')} placeholder="001" /></label>
       <label>Contact person<input value={form.contactPerson} onChange={set('contactPerson')} /></label>
       <label>Phone<input value={form.phone} onChange={set('phone')} /></label>
       <label>Email<input type="email" value={form.email} onChange={set('email')} /></label>

@@ -20,7 +20,7 @@ export default function CompanyProfile() {
       <div className="row">
         <div>
           <h1>{c.name}</h1>
-          <p className="muted">Reg. {c.regNumber}</p>
+          <p className="muted">Company code: {c.companyCode}</p>
         </div>
         <div className="actions">
           <Link className="btn" to={`/upload?company=${c.id}`}>Upload file</Link>
@@ -32,6 +32,8 @@ export default function CompanyProfile() {
         <dt>Phone</dt><dd>{c.phone || '—'}</dd>
         <dt>Email</dt><dd>{c.email || '—'}</dd>
         <dt>Address</dt><dd>{c.address || '—'}</dd>
+        <dt>Date created</dt><dd>{c.createdAt ? new Date(c.createdAt).toLocaleString() : '—'}</dd>
+        <dt>Last modified</dt><dd>{c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '—'}</dd>
       </dl>
       <h2>Files</h2>
       <FileTable files={c.files || []} showCompany={false} />

@@ -46,8 +46,19 @@ async function initialize() {
   const schema = fs.readFileSync(schemaPath, 'utf8');
   const connection = await pool.getConnection();
   try {
+    const [companyColumns] = await connection.query(
+      "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='companies'",
+    );
+    if (!companyColumns.some((column) => column.COLUMN_NAME === 'company_code')) {
+      await connection.query('ALTER TABLE companies ADD COLUMN company_code VARCHAR(32) NULL');
+    }
     for (const statement of schema.split(';').map((s) => s.trim()).filter(Boolean)) {
       await connection.query(statement);
+    }
+    try {
+      await connection.query('ALTER TABLE companies ADD UNIQUE INDEX uq_companies_company_code (company_code)');
+    } catch (error) {
+      if (error.code !== 'ER_DUP_KEYNAME') throw error;
     }
   } finally {
     connection.release();
@@ -94,32 +105,37 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/companies', auth(), async (req, res) => {
   const search = String(req.query.search || '').trim();
   const [rows] = search
-    ? await pool.execute('SELECT * FROM companies WHERE name LIKE ? OR reg_number LIKE ? OR contact_person LIKE ? ORDER BY name LIMIT 200', [`%${search}%`, `%${search}%`, `%${search}%`])
+    ? await pool.execute('SELECT * FROM companies WHERE name LIKE ? OR company_code LIKE ? OR contact_person LIKE ? ORDER BY name LIMIT 200', [`%${search}%`, `%${search}%`, `%${search}%`])
     : await pool.execute('SELECT * FROM companies ORDER BY name LIMIT 200');
-  res.json(rows.map((r) => ({ id: r.id, name: r.name, regNumber: r.reg_number, contactPerson: r.contact_person, phone: r.phone, email: r.email, address: r.address })));
+  res.json(rows.map((r) => ({ id: r.id, name: r.name, companyCode: r.company_code, contactPerson: r.contact_person, phone: r.phone, email: r.email, address: r.address, createdAt: r.created_at, updatedAt: r.updated_at })));
 });
 
 app.get('/api/companies/:id', auth(), async (req, res) => {
   const [rows] = await pool.execute('SELECT * FROM companies WHERE id=?', [req.params.id]);
   if (!rows.length) return res.status(404).json({ message: 'Company not found.' });
   const r = rows[0];
-  res.json({ id: r.id, name: r.name, regNumber: r.reg_number, contactPerson: r.contact_person, phone: r.phone, email: r.email, address: r.address });
+  res.json({ id: r.id, name: r.name, companyCode: r.company_code, contactPerson: r.contact_person, phone: r.phone, email: r.email, address: r.address, createdAt: r.created_at, updatedAt: r.updated_at });
 });
 
 app.post('/api/companies', auth('admin'), async (req, res) => {
   const b = req.body;
+  let companyCode = String(b.companyCode || '').trim();
+  if (!companyCode) {
+    const [[row]] = await pool.query('SELECT COALESCE(MAX(CAST(company_code AS UNSIGNED)),0) AS max_code FROM companies');
+    companyCode = String(Number(row.max_code) + 1).padStart(3, '0');
+  }
   const [result] = await pool.execute(
-    'INSERT INTO companies (name,reg_number,contact_person,phone,email,address) VALUES (?,?,?,?,?,?)',
-    [b.name, b.regNumber || null, b.contactPerson || null, b.phone || null, b.email || null, b.address || null],
+    'INSERT INTO companies (name,company_code,contact_person,phone,email,address) VALUES (?,?,?,?,?,?)',
+    [b.name, companyCode, b.contactPerson || null, b.phone || null, b.email || null, b.address || null],
   );
-  res.status(201).json({ id: result.insertId, ...b });
+  res.status(201).json({ id: result.insertId, ...b, companyCode });
 });
 
 app.put('/api/companies/:id', auth('admin'), async (req, res) => {
   const b = req.body;
   await pool.execute(
-    'UPDATE companies SET name=?,reg_number=?,contact_person=?,phone=?,email=?,address=? WHERE id=?',
-    [b.name, b.regNumber || null, b.contactPerson || null, b.phone || null, b.email || null, b.address || null, req.params.id],
+    'UPDATE companies SET name=?,company_code=?,contact_person=?,phone=?,email=?,address=? WHERE id=?',
+    [b.name, b.companyCode || null, b.contactPerson || null, b.phone || null, b.email || null, b.address || null, req.params.id],
   );
   res.json({ id: Number(req.params.id), ...b });
 });

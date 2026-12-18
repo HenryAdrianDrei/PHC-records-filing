@@ -28,11 +28,13 @@ export default function Layout() {
         if (!name) continue;
         await api.createCompany({
           name,
-          regNumber: String(value(row, ['registration number', 'registration', 'reg number', 'regnumber'])).trim(),
+          companyCode: String(value(row, ['company code', 'company key', 'code', 'id'])).trim(),
           contactPerson: String(value(row, ['contact person', 'contact'])).trim(),
           phone: String(value(row, ['phone', 'telephone', 'mobile'])).trim(),
           email: String(value(row, ['email', 'email address'])).trim(),
           address: String(value(row, ['address'])).trim(),
+          createdAt: value(row, ['date created', 'created at', 'created']) || undefined,
+          updatedAt: value(row, ['date last modified', 'date modified', 'last modified', 'modified at', 'updated at']) || undefined,
         });
         imported += 1;
       }
@@ -49,11 +51,13 @@ export default function Layout() {
       const [companies, files] = await Promise.all([api.listCompanies(), api.searchFiles()]);
       const companyRows = companies.map((company) => ({
         'Company Name': company.name,
-        'Registration Number': company.regNumber || '',
+        'Company Code': company.companyCode || '',
         'Contact Person': company.contactPerson || '',
         Phone: company.phone || '',
         Email: company.email || '',
         Address: company.address || '',
+        'Date Created': company.createdAt || '',
+        'Date Last Modified': company.updatedAt || '',
       }));
       const fileRows = files.map((file) => ({
         'File Name': file.name,
@@ -61,6 +65,8 @@ export default function Layout() {
         Category: file.category || '',
         Notes: file.notes || '',
         'Uploaded At': file.uploadedAt || '',
+        'Date Created': file.createdAt || file.uploadedAt || '',
+        'Date Last Modified': file.updatedAt || file.uploadedAt || '',
         'Uploaded By': file.uploadedBy || '',
       }));
       const workbook = XLSX.utils.book_new();
