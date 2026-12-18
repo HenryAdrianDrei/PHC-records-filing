@@ -148,6 +148,31 @@ tr:last-child td { border-bottom: 0; }
 .portal-login h2 { font-size: 2rem; margin-bottom: .25rem; }
 .portal-login .btn { width: 100%; margin-top: .25rem; }
 
+.trip-login { min-height: 100vh; background: url('/phcsun.jpg') center 58% / cover no-repeat; }
+.trip-nav { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 3vw; background: rgba(255,255,255,.88); border-bottom: 1px solid rgba(23,48,58,.12); }
+.trip-nav img { height: 52px; width: 52px; object-fit: contain; border-radius: 50%; background: #fff; }
+.trip-nav div { display: flex; gap: 1.5rem; }
+.trip-nav a { color: var(--ink); text-decoration: none; text-transform: uppercase; font-size: .72rem; letter-spacing: .08em; }
+.trip-hero { min-height: calc(100vh - 68px); display: grid; justify-items: center; align-content: start; padding: 7vh 1.5rem 3rem; background: linear-gradient(rgba(242,245,244,.74) 0, rgba(242,245,244,.55) 48%, rgba(242,245,244,0) 72%); }
+.trip-hero-card { width: min(760px, 94vw); text-align: center; }
+.trip-eyebrow { margin: 0 0 .55rem; color: var(--ink); font-size: .78rem; font-weight: 800; letter-spacing: .28em; }
+.trip-hero-card h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 3rem); }
+.trip-subtitle { margin: .55rem 0 2.2rem; color: var(--ink-soft); }
+.trip-signin { display: grid; grid-template-columns: 1fr 1fr auto; gap: .65rem; align-items: end; text-align: left; }
+.trip-signin label { gap: .15rem; text-transform: uppercase; font-size: .68rem; letter-spacing: .08em; }
+.trip-signin input { height: 48px; background: rgba(255,255,255,.9); }
+.trip-signin button { height: 48px; align-self: end; border: 0; background: #17303a; color: #fff; padding: 0 1.35rem; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+.trip-error, .trip-demo { margin-top: 1rem; }
+.trip-demo { color: var(--ink-soft); font-size: .75rem; }
+
+@media (max-width: 650px) {
+  .trip-nav { padding: 0 1rem; }
+  .trip-nav div { gap: .65rem; }
+  .trip-hero { padding-top: 5vh; }
+  .trip-signin { grid-template-columns: 1fr; }
+  .trip-signin button { width: 100%; }
+}
+
 @media (max-width: 850px) {
   .portal-wrap { grid-template-columns: 1fr; }
   .portal-brand { min-height: 38vh; padding: 2rem; text-align: center; }

@@ -13,7 +13,7 @@ export default function Login() {
 
   if (user) return <Navigate to="/" replace />;
 
-  async function submit(e) {
+  async function signIn(e) {
     e.preventDefault();
     setError('');
     setBusy(true);
@@ -28,26 +28,35 @@ export default function Login() {
   }
 
   return (
-    <div className="loginwrap portal-wrap">
-      <section className="portal-brand">
-        <div className="portal-brand-content">
-          <img src={`${import.meta.env.BASE_URL}phc-logo.jpg`} alt="Providence Human Capital" />
-          <p>Providence Human Capital</p>
-          <h1>PHC Records</h1>
-          <span>Company records and filing portal</span>
+    <div className="trip-login">
+      <nav className="trip-nav">
+        <img src={`${import.meta.env.BASE_URL}phc-logo.jpg`} alt="Providence Human Capital" />
+        <div>
+          <a href="#records">Records</a>
+          <a href="#files">Files</a>
+          <a href="#support">Support</a>
         </div>
-      </section>
-      <section className="portal-auth">
-        <form className="login portal-login" onSubmit={submit}>
-          <h2>Welcome back</h2>
-          <p className="muted">Sign in to manage client company files.</p>
-          <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>
-          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-          {error && <p className="error" role="alert">{error}</p>}
-          <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-          {USE_MOCK && <p className="hint">Demo mode. Admin: admin@phc.test / admin123. Filing: filing@phc.test / filing123.</p>}
-        </form>
-      </section>
+      </nav>
+      <main className="trip-hero">
+        <div className="trip-hero-card">
+          <p className="trip-eyebrow">PHC RECORDS</p>
+          <h1>Welcome to the records portal</h1>
+          <p className="trip-subtitle">Sign in to search companies and manage client files.</p>
+          <form className="trip-signin" onSubmit={signIn}>
+            <label>
+              <span>Email address</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+            </label>
+            <label>
+              <span>Password</span>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+            <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          </form>
+          {error && <p className="error trip-error" role="alert">{error}</p>}
+          {USE_MOCK && <p className="trip-demo">Demo: admin@phc.test / admin123 or filing@phc.test / filing123</p>}
+        </div>
+      </main>
     </div>
   );
 }
