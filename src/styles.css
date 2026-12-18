@@ -20,10 +20,8 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background:
-    linear-gradient(rgba(242,245,244,.94), rgba(242,245,244,.94)),
-    url('/phcsun.jpg') center / cover no-repeat;
-  opacity: .055;
+  background: url('/phcsun.jpg') center / cover no-repeat;
+  opacity: .10;
   pointer-events: none;
 }
 #root { position: relative; z-index: 1; }
